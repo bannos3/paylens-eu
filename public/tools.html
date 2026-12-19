@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--SSR_META-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">PL</span>
+        <span>PayLens EU</span>
+        <span class="brand-sub">2023/970</span>
+      </a>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a class="btn btn-primary btn-sm" href="/">Open Full Pay Gap Audit Studio &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-strip">
+    <div class="container">
+      <span class="eyebrow-pill">{{TOOL_BADGE}}</span>
+      <h1 class="hero-title">{{TOOL_H1}}</h1>
+      <p class="hero-lead">{{TOOL_SUBTITLE}}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary);">
+        Statutory Reference: <a href="{{EUR_LEX_URL}}" target="_blank" rel="noopener noreferrer">{{EUR_LEX_LABEL}}</a>
+      </p>
+    </div>
+  </section>
+
+  <main class="container main-content stack">
+    <section id="tool-mount" class="card" aria-label="Interactive EU compliance tool"></section>
+
+    <section class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; background:#FCFBF8;">
+      <div>
+        <h2 style="margin:0 0 0.25rem; font-size:1.1rem;">Need a full multi-department CSV audit &amp; board PDF report?</h2>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">Upload your 2026 payroll export in PayLens EU Studio to check every role category and pay quartile in seconds.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Launch Full Audit Studio &rarr;</a>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 0.85rem; font-size:1.25rem;">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <!--SSR_FAQS-->
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 0.85rem; font-size:1.15rem;">More Free EU Pay Transparency Tools</h2>
+      <div class="related-tools-grid">
+        <!--SSR_OTHER_TOOLS-->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>PayLens EU</strong> · Directive (EU) 2023/970 Compliance Studio</div>
+      <div class="footer-links">
+        <a href="/">Audit Studio</a>
+        <a href="/legal">Legal, GDPR &amp; Disclaimer</a>
+        <a href="{{EUR_LEX_URL}}" target="_blank" rel="noopener noreferrer">EUR-Lex Official Text</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/lib/payGapEngine.js"></script>
+  <script>
+    (function () {
+      const cfg = /*SSR_TOOL_BOOTSTRAP*/;
+      const mount = document.getElementById('tool-mount');
+      const engine = window.PayLensEngine;
+
+      function copyText(text, btn) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = prev; }, 1600);
+          });
+        }
+      }
+
+      if (cfg.toolType === 'gap-calculator') {
+        mount.innerHTML =
+          '<h2 style="margin:0 0 0.85rem; font-size:1.15rem;">Category 5% Trigger Calculator</h2>' +
+          '<div class="form-grid">' +
+            '<div class="field"><label for="t-role">Worker Category</label><input id="t-role" class="field-input" value="Senior Backend Engineer (L4)"></div>' +
+            '<div class="field"><label for="t-male">Male Average FTE Pay (&euro;)</label><input id="t-male" type="number" class="field-input mono" value="91000"></div>' +
+            '<div class="field"><label for="t-female">Female Average FTE Pay (&euro;)</label><input id="t-female" type="number" class="field-input mono" value="82000"></div>' +
+          '</div>' +
+          '<div id="t-result" class="status-banner" style="margin-top:1rem;"></div>';
+
+        function updateGap() {
+          const role = document.getElementById('t-role').value.trim() || 'Category';
+          const m = Number(document.getElementById('t-male').value) || 0;
+          const f = Number(document.getElementById('t-female').value) || 0;
+          const out = document.getElementById('t-result');
+          if (m <= 0 || f <= 0) {
+            out.className = 'status-banner';
+            out.innerHTML = '<span>Enter positive Male and Female FTE average pay values to calculate the Directive 2023/970 gap.</span>';
+            return;
+          }
+          const gap = Math.round(((m - f) / m) * 1000) / 10;
+          const triggered = Math.abs(gap) >= 5;
+          out.className = 'status-banner ' + (triggered ? 'is-alert' : 'is-clear');
+          out.innerHTML =
+            '<div>' +
+              '<strong>' + role + ': <span class="mono">' + (gap > 0 ? '+' : '') + gap.toFixed(1) + '%</span> mean gender pay gap</strong>' +
+              '<div style="font-size:0.85rem; margin-top:0.2rem;">' +
+                (triggered
+                  ? 'Exceeds the 5.0% Article 10 threshold. If not justified by objective gender-neutral criteria and remedied within 6 months, a Joint Pay Assessment is mandatory.'
+                  : 'Below the 5.0% Article 10 Joint Pay Assessment threshold. Continue documenting objective pay progression criteria.') +
+              '</div>' +
+            '</div>' +
+            '<span class="badge ' + (triggered ? 'badge-alert' : 'badge-ok') + '">' +
+              (triggered ? '&#9888; &ge;5% Joint Assessment Trigger' : 'Below 5% Threshold') +
+            '</span>';
+        }
+        ['t-role', 't-male', 't-female'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateGap);
+        });
+        updateGap();
+      } else if (cfg.toolType === 'job-ad-band') {
+        mount.innerHTML =
+          '<h2 style="margin:0 0 0.85rem; font-size:1.15rem;">Article 5 Job-Ad Salary Transparency Builder</h2>' +
+          '<div class="form-grid">' +
+            '<div class="field"><label for="j-role">Role Title</label><input id="j-role" class="field-input" value="Product Manager (L3)"></div>' +
+            '<div class="field"><label for="j-country">EU Country</label><input id="j-country" class="field-input" value="Netherlands (EU)"></div>' +
+            '<div class="field"><label for="j-min">Min Annual FTE</label><input id="j-min" type="number" class="field-input mono" value="76000"></div>' +
+            '<div class="field"><label for="j-max">Max Annual FTE</label><input id="j-max" type="number" class="field-input mono" value="90000"></div>' +
+            '<div class="field"><label for="j-cur">Currency</label><select id="j-cur" class="field-select"><option value="EUR" selected>EUR</option><option value="SEK">SEK</option><option value="PLN">PLN</option><option value="DKK">DKK</option></select></div>' +
+          '</div>' +
+          '<div class="field" style="margin-top:0.75rem;"><label for="j-crit">Objective Criteria</label><input id="j-crit" class="field-input" value="product strategy ownership, B2B domain complexity, and demonstrated delivery track record"></div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.85rem;">' +
+            '<span id="j-guide" style="font-size:0.83rem; color:var(--ink-secondary);"></span>' +
+            '<button type="button" id="j-copy" class="btn btn-primary btn-sm">Copy Job-Ad Disclosure</button>' +
+          '</div>' +
+          '<pre id="j-out" class="output-box" style="margin-top:0.7rem;"></pre>';
+
+        function updateJob() {
+          const res = engine.generateJobAdBand({
+            roleTitle: document.getElementById('j-role').value,
+            country: document.getElementById('j-country').value,
+            minSalary: Number(document.getElementById('j-min').value),
+            maxSalary: Number(document.getElementById('j-max').value),
+            currency: document.getElementById('j-cur').value,
+            objectiveCriteria: document.getElementById('j-crit').value
+          });
+          document.getElementById('j-guide').textContent = res.recruiterGuidance;
+          document.getElementById('j-out').textContent = res.disclosureBlock;
+        }
+        ['j-role', 'j-country', 'j-min', 'j-max', 'j-cur', 'j-crit'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateJob);
+        });
+        document.getElementById('j-copy').addEventListener('click', function (e) {
+          copyText(document.getElementById('j-out').textContent, e.currentTarget);
+        });
+        updateJob();
+      } else {
+        mount.innerHTML =
+          '<h2 style="margin:0 0 0.85rem; font-size:1.15rem;">Article 7 Written Response Template Builder</h2>' +
+          '<div class="form-grid">' +
+            '<div class="field"><label for="a-comp">Company Name</label><input id="a-comp" class="field-input" value="NordicPulse Cloud GmbH"></div>' +
+            '<div class="field"><label for="a-role">Worker Category</label><input id="a-role" class="field-input" value="Account Executive (L3)"></div>' +
+            '<div class="field"><label for="a-min">Category Min (&euro;)</label><input id="a-min" type="number" class="field-input mono" value="67500"></div>' +
+            '<div class="field"><label for="a-med">Category Median (&euro;)</label><input id="a-med" type="number" class="field-input mono" value="70500"></div>' +
+            '<div class="field"><label for="a-max">Category Max (&euro;)</label><input id="a-max" type="number" class="field-input mono" value="76000"></div>' +
+            '<div class="field"><label for="a-f">Female Category Avg (&euro;)</label><input id="a-f" type="number" class="field-input mono" value="68333"></div>' +
+            '<div class="field"><label for="a-m">Male Category Avg (&euro;)</label><input id="a-m" type="number" class="field-input mono" value="74000"></div>' +
+          '</div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.85rem;">' +
+            '<span id="a-flag" class="badge badge-neutral"></span>' +
+            '<button type="button" id="a-copy" class="btn btn-teal btn-sm">Copy Written Response</button>' +
+          '</div>' +
+          '<pre id="a-out" class="output-box" style="margin-top:0.7rem;"></pre>';
+
+        function updateArt7() {
+          const res = engine.generateArticle7Letter({
+            companyName: document.getElementById('a-comp').value,
+            employeeRole: document.getElementById('a-role').value,
+            categoryMin: Number(document.getElementById('a-min').value),
+            categoryMedian: Number(document.getElementById('a-med').value),
+            categoryMax: Number(document.getElementById('a-max').value),
+            femaleAvg: Number(document.getElementById('a-f').value),
+            maleAvg: Number(document.getElementById('a-m').value),
+            currency: 'EUR'
+          });
+          const flagEl = document.getElementById('a-flag');
+          flagEl.className = 'badge ' + (res.jointAssessmentFlag ? 'badge-alert' : 'badge-ok');
+          flagEl.textContent = res.jointAssessmentFlag
+            ? ('⚠ Category Gap ' + res.gapPct + '% (>=5% Threshold)')
+            : ('Category Gap ' + (res.gapPct === null ? 'N/A' : res.gapPct + '%') + ' · Within 2-Month SLA');
+          document.getElementById('a-out').textContent = res.body;
+        }
+        ['a-comp', 'a-role', 'a-min', 'a-med', 'a-max', 'a-f', 'a-m'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateArt7);
+        });
+        document.getElementById('a-copy').addEventListener('click', function (e) {
+          copyText(document.getElementById('a-out').textContent, e.currentTarget);
+        });
+        updateArt7();
+      }
+    })();
+  </script>
+</body>
+</html>

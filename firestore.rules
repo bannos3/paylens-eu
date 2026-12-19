@@ -1,0 +1,196 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Database: paylens-eu-db (Cloud Firestore)
+//
+// Collection: /audits/{auditId}
+// Document ID: Auto-generated or client-specified audit ID (1..128 chars)
+// Description: Flat top-level collection of user-owned EU Pay Transparency
+//              Directive (2023/970) gender pay gap audit snapshots.
+//              Queried strictly with where('ownerId', '==', request.auth.uid).
+//
+// Fields (all 11 required; no additional fields permitted):
+//   - ownerId          : string (required, immutable, 1..128 chars, == request.auth.uid)
+//                        Authenticated user UID who owns this audit record.
+//   - companyName      : string (required, 1..140 chars)
+//                        Organization or legal entity name for the report.
+//   - reportingYear    : int (required, 2020..2040)
+//                        Payroll reporting year (e.g. 2026).
+//   - headcount        : int (required, 1..500000)
+//                        Total analyzed headcount across the uploaded payroll dataset.
+//   - meanBaseGapPct   : number (int or float, required, -100..100)
+//                        Overall mean base pay gender gap percentage.
+//   - medianBaseGapPct : number (int or float, required, -100..100)
+//                        Overall median base pay gender gap percentage.
+//   - triggeredCount   : int (required, 0..10000)
+//                        Number of worker categories triggering EU Article 10
+//                        mandatory Joint Pay Assessment (>= 5% gap).
+//   - readinessScore   : int (required, 0..100)
+//                        Compliance readiness score from 0 to 100.
+//   - notes            : string (required, 0..2000 chars)
+//                        Audit memo or remediation notes (empty string allowed).
+//   - createdAt        : string (required, immutable, 10..40 chars, ISO-8601 UTC date-time)
+//                        Timestamp when the audit was first saved.
+//   - updatedAt        : string (required, 10..40 chars, ISO-8601 UTC date-time)
+//                        Timestamp of the latest update.
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// Path               | Unauthenticated | Auth Non-Owner | Auth Owner (ownerId == uid)
+// -------------------|-----------------|----------------|----------------------------
+// /audits/{auditId}  |                 |                |
+//   get              | DENY            | DENY           | ALLOW
+//   list             | DENY            | DENY           | ALLOW (filtered by ownerId)
+//   create           | DENY            | DENY           | ALLOW (valid schema + uid)
+//   update           | DENY            | DENY           | ALLOW (valid schema + immutable ownerId, createdAt)
+//   delete           | DENY            | DENY           | ALLOW
+// /{document=**}     | DENY            | DENY           | DENY (Default Deny)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller matches a specific user ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the caller owns the existing document
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Verify incoming ownerId matches the authenticated caller on create
+    function uidUnchanged() {
+      return isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    // Verify ownerId is not modified and still matches the authenticated caller on update
+    function uidNotModified() {
+      return isAuthenticated() &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.ownerId == request.auth.uid;
+    }
+
+    // Verify immutable fields are untouched during an update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function isStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate integer type and inclusive numeric bounds
+    function isIntInRange(value, minVal, maxVal) {
+      return value is int &&
+        value >= minVal &&
+        value <= maxVal;
+    }
+
+    // Validate numeric (int or float) type and inclusive range bounds
+    // Note: comparisons against NaN and infinities evaluate to false
+    function isNumberInRange(value, minVal, maxVal) {
+      return (value is int || value is float) &&
+        value >= minVal &&
+        value <= maxVal;
+    }
+
+    // Validate ISO-8601 UTC date-time string format and length bounds
+    function isValidIsoDateTime(value) {
+      return value is string &&
+        value.size() >= 10 &&
+        value.size() <= 40 &&
+        value.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$");
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidAudit(data) {
+      let requiredFields = [
+        'ownerId',
+        'companyName',
+        'reportingYear',
+        'headcount',
+        'meanBaseGapPct',
+        'medianBaseGapPct',
+        'triggeredCount',
+        'readinessScore',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredFields) &&
+        data.keys().hasOnly(requiredFields) &&
+        isStringLength(data.ownerId, 1, 128) &&
+        isOwner(data.ownerId) &&
+        isStringLength(data.companyName, 1, 140) &&
+        isIntInRange(data.reportingYear, 2020, 2040) &&
+        isIntInRange(data.headcount, 1, 500000) &&
+        isNumberInRange(data.meanBaseGapPct, -100, 100) &&
+        isNumberInRange(data.medianBaseGapPct, -100, 100) &&
+        isIntInRange(data.triggeredCount, 0, 10000) &&
+        isIntInRange(data.readinessScore, 0, 100) &&
+        isStringLength(data.notes, 0, 2000) &&
+        isValidIsoDateTime(data.createdAt) &&
+        isValidIsoDateTime(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /audits/{auditId} {
+      // Strictly owner-scoped reads (list queries must filter where('ownerId', '==', auth.uid))
+      allow get: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow list: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid;
+
+      // Owner-scoped create with strict schema, type, range, and ID length validation
+      allow create: if isAuthenticated() &&
+        isStringLength(auditId, 1, 128) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        uidUnchanged() &&
+        isValidAudit(request.resource.data);
+
+      // Owner-scoped update enforcing immutable fields and full schema re-validation
+      allow update: if isDocOwner() &&
+        resource.data.ownerId == request.auth.uid &&
+        request.resource.data.ownerId == request.auth.uid &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['ownerId', 'createdAt']) &&
+        isValidAudit(request.resource.data);
+
+      // Owner-scoped delete
+      allow delete: if isDocOwner() &&
+        resource.data.ownerId == request.auth.uid;
+    }
+
+    // Default deny all other collections, documents, and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

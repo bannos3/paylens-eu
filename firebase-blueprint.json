@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Audit": {
+      "title": "Pay Gap Audit Summary",
+      "description": "Saved EU Pay Transparency Directive (2023/970) gender pay gap audit snapshot owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns this audit record."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Organization or legal entity name for the report."
+        },
+        "reportingYear": {
+          "type": "integer",
+          "description": "Payroll reporting year (e.g. 2026 for the June 7, 2027 Directive 2023/970 deadline)."
+        },
+        "headcount": {
+          "type": "integer",
+          "description": "Total analyzed headcount across the uploaded payroll dataset."
+        },
+        "meanBaseGapPct": {
+          "type": "number",
+          "description": "Overall mean base pay gender gap percentage (positive means men earn more than women)."
+        },
+        "medianBaseGapPct": {
+          "type": "number",
+          "description": "Overall median base pay gender gap percentage."
+        },
+        "triggeredCount": {
+          "type": "integer",
+          "description": "Number of worker categories triggering EU Article 10 mandatory Joint Pay Assessment (>= 5% gap)."
+        },
+        "readinessScore": {
+          "type": "integer",
+          "description": "Compliance readiness score from 0 to 100."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional audit memo or remediation notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp when the audit was first saved (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp of the latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "companyName",
+        "reportingYear",
+        "headcount",
+        "meanBaseGapPct",
+        "medianBaseGapPct",
+        "triggeredCount",
+        "readinessScore",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "database": "paylens-eu-db",
+    "collections": {
+      "/audits/{auditId}": {
+        "schema": "Audit",
+        "description": "Flat top-level collection of user-owned pay gap audit summaries, queried strictly by ownerId == request.auth.uid."
+      }
+    }
+  }
+}

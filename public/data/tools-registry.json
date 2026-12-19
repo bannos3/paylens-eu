@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "eu-pay-gap-5-percent-calculator",
+    "toolType": "gap-calculator",
+    "shortTitle": "5% Joint Assessment Trigger Calculator",
+    "title": "Free EU 5% Gender Pay Gap Trigger Calculator — Directive 2023/970",
+    "metaDescription": "Check instantly whether any worker category crosses the 5% EU Pay Transparency Directive (2023/970) Article 10 Joint Pay Assessment threshold. Free browser calculator.",
+    "badge": "Article 10 · 5% Threshold",
+    "h1": "EU 5% Gender Pay Gap Trigger Calculator",
+    "subtitle": "Test any worker category against Directive (EU) 2023/970 Article 10 before the June 7, 2027 first reporting deadline.",
+    "eurLexUrl": "https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng",
+    "eurLexLabel": "Official Directive (EU) 2023/970 on EUR-Lex",
+    "faqs": [
+      {
+        "q": "When does the EU 5% Joint Pay Assessment trigger apply?",
+        "a": "Under Article 10 of Directive (EU) 2023/970, a Joint Pay Assessment with worker representatives is triggered when a pay report shows a gender pay gap of at least 5% in any category of workers, the difference is not justified by objective gender-neutral criteria, and the employer has not remedied it within 6 months of submitting the report."
+      },
+      {
+        "q": "How is the gender pay gap formula defined under Directive 2023/970?",
+        "a": "The gender pay gap is calculated as ((Male Average Pay - Female Average Pay) / Male Average Pay) × 100. Both mean and median base pay and variable/complementary pay must be reported under Article 9."
+      },
+      {
+        "q": "When is the first mandatory EU pay gap report due?",
+        "a": "EU Member States must transpose the Directive by June 7, 2026. Employers with 150 or more workers must submit their first pay gap report by June 7, 2027, based on full-year 2026 payroll data."
+      }
+    ]
+  },
+  {
+    "slug": "eu-job-ad-salary-band-generator",
+    "toolType": "job-ad-band",
+    "shortTitle": "Job-Ad Salary Band Generator (Art. 5)",
+    "title": "Free EU Job-Ad Salary Range & Pay Transparency Generator (Art. 5)",
+    "metaDescription": "Generate compliant EU Pay Transparency Directive Article 5 job-posting salary range copy and gender-neutral criteria disclosures in seconds.",
+    "badge": "Article 5 · Job Postings",
+    "h1": "EU Job-Ad Salary Band Generator",
+    "subtitle": "Create ready-to-publish Directive (EU) 2023/970 Article 5 salary transparency disclosures with objective band-placement criteria.",
+    "eurLexUrl": "https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng",
+    "eurLexLabel": "Official Directive (EU) 2023/970 on EUR-Lex",
+    "faqs": [
+      {
+        "q": "What does Article 5 of the EU Pay Transparency Directive require in job ads?",
+        "a": "Article 5 requires employers to inform job applicants about the initial pay or pay range for the position—based on objective, gender-neutral criteria—either in the published vacancy notice or prior to the job interview, and prohibits asking about salary history."
+      },
+      {
+        "q": "How wide can a published salary range be?",
+        "a": "While the Directive does not set a single numeric cap, overly wide ranges (such as >35%–40% spread) risk being challenged as non-transparent. Most EU HR compliance teams target a 15%–25% spread anchored to clearly defined level criteria."
+      },
+      {
+        "q": "Does Article 5 apply to companies with fewer than 100 employees?",
+        "a": "Yes. Unlike periodic Article 9 reporting thresholds (which start at 100+ workers), Article 5 pre-employment pay transparency and the salary-history ban apply to all employers in the EU regardless of size."
+      }
+    ]
+  },
+  {
+    "slug": "eu-employee-pay-request-template",
+    "toolType": "article7-letter",
+    "shortTitle": "Employee Pay-Info Response Template (Art. 7)",
+    "title": "Free EU Employee Pay-Info Request Response Template (Art. 7)",
+    "metaDescription": "Draft a compliant written response to an employee pay-information request under Article 7 of the EU Pay Transparency Directive (2023/970) within the 2-month statutory window.",
+    "badge": "Article 7 · Right to Information",
+    "h1": "EU Employee Pay-Info Request Response Template",
+    "subtitle": "Produce a structured, GDPR-safe written reply disclosing category pay averages broken down by gender under Directive (EU) 2023/970 Article 7.",
+    "eurLexUrl": "https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng",
+    "eurLexLabel": "Official Directive (EU) 2023/970 on EUR-Lex",
+    "faqs": [
+      {
+        "q": "How long does an employer have to answer an Article 7 pay information request?",
+        "a": "Under Article 7(4) of Directive (EU) 2023/970, employers must provide the requested pay information in writing within a reasonable period and in any event within two months from the date on which the request is made."
+      },
+      {
+        "q": "What data must be included in an Article 7 response?",
+        "a": "Employees have the right to receive information on their individual pay level and the average pay levels, broken down by sex, for categories of workers performing the same work as them or work of equal value to theirs."
+      },
+      {
+        "q": "Do employers need to share individual colleagues' salaries?",
+        "a": "No. Employers provide anonymized category averages broken down by sex so individual personal compensation data remains protected under GDPR."
+      }
+    ]
+  }
+]

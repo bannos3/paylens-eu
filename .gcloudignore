@@ -1,0 +1,6 @@
+.git/
+.env*
+.cache/
+.DS_Store
+*.log
+tests/

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--SSR_META-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">PL</span>
+        <span>PayLens EU</span>
+        <span class="brand-sub">2023/970</span>
+      </a>
+
+      <nav class="primary-nav" role="tablist" aria-label="Primary workspace views">
+        <button type="button" class="nav-tab" role="tab" id="tab-overview" data-view="overview" aria-controls="view-overview" aria-selected="false">
+          1. Overview &amp; Pricing
+        </button>
+        <button type="button" class="nav-tab is-active" role="tab" id="tab-studio" data-view="studio" aria-controls="view-studio" aria-selected="true">
+          2. Pay Gap Audit Studio
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-builder" data-view="builder" aria-controls="view-builder" aria-selected="false">
+          3. Job-Ad &amp; Art. 7 Builder
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-saved" data-view="saved" aria-controls="view-saved" aria-selected="false">
+          4. Saved Audits <span id="saved-count-pill" class="badge badge-neutral" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="auth-controls" id="auth-controls">
+        <button type="button" id="btn-sign-in" class="btn btn-sm">Sign in with Google</button>
+        <div id="user-badge" class="user-pill" hidden>
+          <span id="user-avatar" class="user-avatar" aria-hidden="true">U</span>
+          <span id="user-name">Signed in</span>
+          <button type="button" id="btn-sign-out" class="btn btn-ghost btn-sm" style="padding: 0.2rem 0.45rem;">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-strip">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow-pill">Directive (EU) 2023/970 · Pay Transparency Compliance</span>
+        <h1 class="hero-title">Audit your 2026 payroll before the 5% EU pay gap trigger hits.</h1>
+        <p class="hero-lead">
+          Calculate Article 9 mean &amp; median gaps, pay quartiles, and Article 10 Joint Pay Assessment flags directly in your browser. No account required to run a full diagnostic.
+        </p>
+        <div class="hero-actions">
+          <button type="button" id="hero-load-sample" class="btn btn-primary">Load 36-Employee Sample Payroll</button>
+          <button type="button" id="hero-open-upload" class="btn">Upload Your Payroll CSV</button>
+          <button type="button" id="hero-open-pricing" class="btn btn-ghost">Pricing &amp; Plans</button>
+        </div>
+      </div>
+
+      <aside class="deadline-card" aria-label="EU reporting timeline">
+        <p class="deadline-card-label">First Mandatory EU Report</p>
+        <p class="deadline-card-date mono">June 7, 2027</p>
+        <p>
+          Based on full-year <strong>2026 payroll data</strong> for EU employers with 150+ workers (100–149 by 2031). Any category at <strong>&ge;5.0%</strong> unjustified gap triggers a mandatory Article 10 Joint Pay Assessment.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <div id="auth-fallback-banner" class="inline-notice is-error no-print" hidden>
+      <span id="auth-fallback-text">Sign-in popup was blocked or opened inside an embedded frame.</span>
+      <a id="auth-fallback-link" href="/" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="margin-left: 0.6rem;">Open in Browser to Sign In</a>
+    </div>
+
+    <!-- VIEW 2 (DEFAULT ACTIVE): PAY GAP AUDIT STUDIO -->
+    <section id="view-studio" class="view-panel" role="tabpanel" aria-labelledby="tab-studio">
+      <div class="print-only-header">
+        <h1 style="margin:0 0 0.25rem; font-size:1.5rem;">PayLens EU — Executive Pay Transparency Board Report</h1>
+        <p id="print-meta-line" class="mono" style="margin:0; font-size:0.85rem; color:#444;"></p>
+      </div>
+
+      <div class="section-header no-print">
+        <div>
+          <h2>Pay Gap Audit Studio</h2>
+          <p>Drop a CSV file, paste rows, or inspect the 36-employee European SaaS sample below. Raw payroll lines stay in your browser.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" id="btn-save-audit" class="btn btn-teal">Save Audit to Account</button>
+          <button type="button" id="btn-print-report" class="btn">Print / Save PDF Board Report</button>
+        </div>
+      </div>
+
+      <div class="studio-controls-grid no-print">
+        <div class="card">
+          <div id="csv-dropzone" class="dropzone">
+            <p class="dropzone-title">Drop Payroll CSV Here</p>
+            <p class="dropzone-hint mono">employee_id,department,role,level,gender,base_salary,variable_bonus,hours_per_week</p>
+            <div class="dropzone-actions">
+              <button type="button" id="btn-load-sample" class="btn btn-primary btn-sm">Load 36-Employee Sample Payroll</button>
+              <label for="csv-file-input" class="btn btn-sm" style="cursor:pointer;">Choose CSV File</label>
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden>
+              <button type="button" id="btn-download-sample" class="btn btn-ghost btn-sm">Download Sample CSV</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:0.85rem;">
+            <label for="csv-input">Or paste CSV payroll rows directly</label>
+            <textarea id="csv-input" class="csv-textarea" spellcheck="false" aria-label="Payroll CSV data"></textarea>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.65rem;">
+            <span id="csv-parse-status" class="mono" style="font-size:0.78rem; color:var(--ink-muted);">Ready</span>
+            <button type="button" id="btn-analyze-csv" class="btn btn-sm">Re-run Analysis</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 0.85rem; font-size:1rem;">Report Metadata &amp; Save Options</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="audit-company">Organization / Entity Name</label>
+              <input type="text" id="audit-company" class="field-input" value="NordicPulse Cloud GmbH" maxlength="140">
+            </div>
+            <div class="field">
+              <label for="audit-year">Reporting Payroll Year</label>
+              <input type="number" id="audit-year" class="field-input mono" value="2026" min="2020" max="2040">
+            </div>
+          </div>
+          <div class="field" style="margin-top:0.85rem;">
+            <label for="audit-notes">Compliance &amp; Remediation Memo (saved with summary)</label>
+            <textarea id="audit-notes" class="csv-textarea" style="min-height:84px; font-family:var(--font-sans); font-size:0.85rem;" maxlength="2000" placeholder="Document objective pay factors, planned adjustments, or board review notes..."></textarea>
+          </div>
+          <p style="margin:0.7rem 0 0; font-size:0.79rem; color:var(--ink-muted);">
+            Privacy by design: only aggregate audit metrics (headcount, mean/median gaps, trigger count, readiness score, and memo) are saved when you store an audit—never individual employee salaries.
+          </p>
+          <div id="studio-feedback" class="inline-notice" hidden></div>
+        </div>
+      </div>
+
+      <!-- LIVE ANALYSIS RESULTS -->
+      <div id="results-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+      <div class="kpi-grid" aria-label="Key pay gap indicators">
+        <article class="kpi-card">
+          <p class="kpi-label">Mean Base Pay Gap</p>
+          <p id="kpi-mean-gap" class="kpi-value">—</p>
+          <p id="kpi-mean-sub" class="kpi-sub">Art. 9(1)(a) FTE annual</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Median Base Pay Gap</p>
+          <p id="kpi-median-gap" class="kpi-value">—</p>
+          <p id="kpi-median-sub" class="kpi-sub">Art. 9(1)(c) FTE annual</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Art. 10 (&ge;5%) Triggers</p>
+          <p id="kpi-triggers" class="kpi-value">—</p>
+          <p id="kpi-triggers-sub" class="kpi-sub">Categories requiring review</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Readiness Score</p>
+          <p id="kpi-readiness" class="kpi-value">—</p>
+          <p id="kpi-readiness-sub" class="kpi-sub">2027 Directive benchmark</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Mean Variable Pay Gap</p>
+          <p id="kpi-var-gap" class="kpi-value">—</p>
+          <p id="kpi-var-sub" class="kpi-sub">Bonus participation F / M</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Analyzed Headcount</p>
+          <p id="kpi-headcount" class="kpi-value">—</p>
+          <p id="kpi-headcount-sub" class="kpi-sub">FTE-normalized rows</p>
+        </article>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom:0.85rem;">
+          <div>
+            <h3 style="margin:0; font-size:1.05rem;">Pay Quartile Gender Representation (Article 9(1)(f))</h3>
+            <p style="margin:0.15rem 0 0; font-size:0.84rem; color:var(--ink-secondary);">Workforce divided into four equal pay bands from lowest (Q1) to highest (Q4) FTE total compensation.</p>
+          </div>
+          <div style="display:flex; gap:0.85rem; font-size:0.78rem; font-family:var(--font-mono);">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-teal);margin-right:4px;"></span>Female</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-indigo);margin-right:4px;"></span>Male</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#94A3B8;margin-right:4px;"></span>Other</span>
+          </div>
+        </div>
+        <div id="quartiles-container" class="quartiles-grid"></div>
+      </div>
+
+      <div class="card">
+        <div tabindex="0" role="region" aria-labelledby="category-table-caption" class="table-wrapper">
+          <table class="data-table">
+            <caption id="category-table-caption">Worker Categories &amp; Article 10 Joint Pay Assessment 5% Trigger Audit</caption>
+            <thead>
+              <tr>
+                <th scope="col">Worker Category</th>
+                <th scope="col">Department</th>
+                <th scope="col">Headcount (F / M)</th>
+                <th scope="col">Female Avg (FTE)</th>
+                <th scope="col">Male Avg (FTE)</th>
+                <th scope="col">Mean Gap</th>
+                <th scope="col">Median Gap</th>
+                <th scope="col">Art. 10 Status</th>
+              </tr>
+            </thead>
+            <tbody id="category-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 0.85rem; font-size:1.05rem;">Prioritized Compliance Action Plan</h3>
+        <div id="action-plan-list" class="action-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: OVERVIEW & PRICING -->
+    <section id="view-overview" class="view-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Built for European SMEs, Scale-Ups &amp; HR Compliance Leads</h2>
+          <p>Turn raw payroll exports into Directive (EU) 2023/970 board reports, compliant job ads, and Article 7 responses in minutes.</p>
+        </div>
+        <button type="button" id="overview-launch-studio" class="btn btn-primary">Open Pay Gap Audit Studio &rarr;</button>
+      </div>
+
+      <div class="pricing-grid" style="margin-bottom:2rem;">
+        <article class="price-card">
+          <div>
+            <span class="eyebrow-pill">Start Free</span>
+            <h3 style="margin:0.6rem 0 0; font-size:1.15rem;">Free Preview</h3>
+            <p class="price-amount">&euro;0 <span class="price-period">/ forever</span></p>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary);">Run unlimited private diagnostics right in your browser with zero login wall.</p>
+            <ul class="feature-list">
+              <li>Unlimited browser-side CSV pay gap audits</li>
+              <li>Full Article 9 quartiles &amp; Article 10 5% flags</li>
+              <li>Article 5 job-ad &amp; Article 7 reply builders</li>
+              <li>Save up to 2 historical audits in your account</li>
+            </ul>
+          </div>
+          <button type="button" class="btn" data-jump-view="studio">Start Free Audit</button>
+        </article>
+
+        <article class="price-card is-featured">
+          <div>
+            <span class="eyebrow-pill" style="background:var(--accent-indigo-soft); color:var(--accent-indigo); border-color:#BFDBFE;">Most Popular for 2027 Filing</span>
+            <h3 style="margin:0.6rem 0 0; font-size:1.15rem;">2027 Audit Pass</h3>
+            <p class="price-amount">&euro;199 <span class="price-period">/ one-time</span></p>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary);">Everything an EU SME needs to complete its 2026 payroll review and June 2027 filing.</p>
+            <ul class="feature-list">
+              <li>Unlimited departments &amp; saved audit snapshots</li>
+              <li>Executive Board PDF Report &amp; remediation log</li>
+              <li>Complete Article 7 employee response pack</li>
+              <li>Priority methodology &amp; template updates through 2027</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary" data-open-upgrade="pass">Get 2027 Audit Pass</button>
+        </article>
+
+        <article class="price-card">
+          <div>
+            <span class="eyebrow-pill">Ongoing Governance</span>
+            <h3 style="margin:0.6rem 0 0; font-size:1.15rem;">HR Compliance Pro</h3>
+            <p class="price-amount">&euro;79 <span class="price-period">/ month</span></p>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary);">Continuous salary-band tracking across multi-entity European teams.</p>
+            <ul class="feature-list">
+              <li>Everything in 2027 Audit Pass</li>
+              <li>Multi-entity EU subsidiary audit workspaces</li>
+              <li>Quarterly pay-band drift &amp; 5% threshold monitoring</li>
+              <li>Works council &amp; Joint Pay Assessment export packs</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-teal" data-open-upgrade="pro">Start HR Compliance Pro</button>
+        </article>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2>Free EU Pay Transparency Micro-Tools</h2>
+          <p>Standalone calculators and generators linked directly to <a href="https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng" target="_blank" rel="noopener noreferrer">Directive (EU) 2023/970 on EUR-Lex</a>.</p>
+        </div>
+      </div>
+      <div class="tools-seo-grid">
+        <!--SSR_TOOLS_CARDS-->
+      </div>
+    </section>
+
+    <!-- VIEW 3: JOB-AD & ART. 7 BUILDER -->
+    <section id="view-builder" class="view-panel" role="tabpanel" aria-labelledby="tab-builder" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Article 5 Job-Ad &amp; Article 7 Response Builder</h2>
+          <p>Generate compliant EU job-posting salary transparency copy and statutory 2-month employee pay-information responses.</p>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <article class="card">
+          <span class="eyebrow-pill">Directive 2023/970 · Article 5</span>
+          <h3 style="margin:0.55rem 0 0.85rem;">Job-Ad Salary Band Generator</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="art5-role">Role Title</label>
+              <input id="art5-role" class="field-input" value="Senior Backend Engineer (L4)">
+            </div>
+            <div class="field">
+              <label for="art5-country">EU Member State / Market</label>
+              <input id="art5-country" class="field-input" value="Germany (EU)">
+            </div>
+            <div class="field">
+              <label for="art5-min">Min Base Salary</label>
+              <input id="art5-min" type="number" class="field-input mono" value="82000">
+            </div>
+            <div class="field">
+              <label for="art5-max">Max Base Salary</label>
+              <input id="art5-max" type="number" class="field-input mono" value="96000">
+            </div>
+            <div class="field">
+              <label for="art5-currency">Currency</label>
+              <select id="art5-currency" class="field-select">
+                <option value="EUR" selected>EUR (&euro;)</option>
+                <option value="SEK">SEK</option>
+                <option value="PLN">PLN</option>
+                <option value="DKK">DKK</option>
+                <option value="GBP">GBP (&pound;)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="art5-basis">Pay Basis</label>
+              <input id="art5-basis" class="field-input" value="annual gross (FTE)">
+            </div>
+          </div>
+          <div class="field" style="margin-top:0.8rem;">
+            <label for="art5-criteria">Objective, Gender-Neutral Placement Criteria</label>
+            <input id="art5-criteria" class="field-input" value="distributed systems architecture depth, production reliability ownership, and domain scope">
+          </div>
+          <div style="margin-top:0.85rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span id="art5-guidance" style="font-size:0.8rem; color:var(--ink-secondary);"></span>
+            <button type="button" id="btn-copy-art5" class="btn btn-sm btn-primary">Copy Disclosure</button>
+          </div>
+          <pre id="art5-output" class="output-box" style="margin-top:0.75rem;"></pre>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow-pill">Directive 2023/970 · Article 7</span>
+          <h3 style="margin:0.55rem 0 0.85rem;">Employee Pay-Info Request Response</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="art7-company">Company Name</label>
+              <input id="art7-company" class="field-input" value="NordicPulse Cloud GmbH">
+            </div>
+            <div class="field">
+              <label for="art7-role">Worker Category</label>
+              <input id="art7-role" class="field-input" value="Senior Backend Engineer (L4)">
+            </div>
+            <div class="field">
+              <label for="art7-min">Category Min (FTE)</label>
+              <input id="art7-min" type="number" class="field-input mono" value="81000">
+            </div>
+            <div class="field">
+              <label for="art7-median">Category Median (FTE)</label>
+              <input id="art7-median" type="number" class="field-input mono" value="88000">
+            </div>
+            <div class="field">
+              <label for="art7-max">Category Max (FTE)</label>
+              <input id="art7-max" type="number" class="field-input mono" value="94000">
+            </div>
+            <div class="field">
+              <label for="art7-currency">Currency</label>
+              <select id="art7-currency" class="field-select">
+                <option value="EUR" selected>EUR (&euro;)</option>
+                <option value="SEK">SEK</option>
+                <option value="PLN">PLN</option>
+                <option value="DKK">DKK</option>
+                <option value="GBP">GBP (&pound;)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="art7-female">Female Category Avg</label>
+              <input id="art7-female" type="number" class="field-input mono" value="82000">
+            </div>
+            <div class="field">
+              <label for="art7-male">Male Category Avg</label>
+              <input id="art7-male" type="number" class="field-input mono" value="91000">
+            </div>
+          </div>
+          <div style="margin-top:0.85rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span id="art7-status" class="badge badge-neutral">Checking gap...</span>
+            <button type="button" id="btn-copy-art7" class="btn btn-sm btn-teal">Copy Written Reply</button>
+          </div>
+          <pre id="art7-output" class="output-box" style="margin-top:0.75rem;"></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SAVED AUDITS -->
+    <section id="view-saved" class="view-panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Saved Compliance Audits</h2>
+          <p>Review, annotate, or remove saved historical audit snapshots tied privately to your account.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span id="saved-quota-label" class="badge badge-neutral">Free tier: 0 / 2 saved</span>
+          <button type="button" class="btn btn-primary btn-sm" data-open-upgrade="pass">Upgrade Plan</button>
+        </div>
+      </div>
+
+      <div id="saved-signed-out" class="card" style="text-align:center; padding:2.25rem 1.25rem;">
+        <h3 style="margin:0 0 0.45rem;">Sign in to access your saved audit snapshots</h3>
+        <p style="margin:0 auto 1.1rem; max-width:52ch; color:var(--ink-secondary); font-size:0.92rem;">
+          You can run unlimited pay gap calculations without signing in. Sign in with Google when you want to keep private year-over-year compliance summaries linked to your account.
+        </p>
+        <button type="button" id="btn-saved-sign-in" class="btn btn-primary">Sign in with Google</button>
+      </div>
+
+      <div id="saved-signed-in" hidden>
+        <div id="saved-feedback" class="inline-notice" hidden></div>
+        <div id="saved-audits-list" class="audit-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>PayLens EU</strong> · Directive (EU) 2023/970 Pay Transparency Audit &amp; Salary Band Studio
+      </div>
+      <div class="footer-links">
+        <a href="/tools/eu-pay-gap-5-percent-calculator">5% Trigger Calculator</a>
+        <a href="/tools/eu-job-ad-salary-band-generator">Job-Ad Band Generator</a>
+        <a href="/tools/eu-employee-pay-request-template">Art. 7 Template</a>
+        <a href="/legal">Legal, GDPR &amp; Disclaimer</a>
+        <a href="https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng" target="_blank" rel="noopener noreferrer">EUR-Lex 2023/970</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NATIVE MODAL DIALOG FOR UPGRADE (Modern Web Guidance) -->
+  <dialog id="upgrade-dialog" closedby="any" aria-labelledby="upgrade-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow-pill" style="margin-bottom:0.4rem;">Unlock Full 2027 Compliance Suite</span>
+        <h1 id="upgrade-dialog-title">Upgrade PayLens EU</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn btn-ghost btn-sm" aria-label="Close upgrade dialog">&times; Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p id="upgrade-dialog-reason" style="margin:0 0 1rem; color:var(--ink-secondary); font-size:0.92rem;">
+        Your free workspace includes unlimited browser audits and 2 saved compliance snapshots. Choose a plan for unlimited saved audits, multi-department tracking, and full board-ready documentation.
+      </p>
+      <div style="display:grid; gap:0.85rem;">
+        <div class="card" style="padding:1rem; border-color:var(--accent-indigo);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;">
+            <strong>2027 Audit Pass</strong>
+            <span class="mono" style="font-weight:700; font-size:1.15rem;">&euro;199 one-time</span>
+          </div>
+          <p style="margin:0.35rem 0 0.75rem; font-size:0.84rem; color:var(--ink-secondary);">
+            Unlimited saved audits, full department breakdown, executive Board PDF pack, and complete Article 5 &amp; Article 7 compliance kit.
+          </p>
+          <a id="upgrade-pass-link" href="https://paylens.eu/checkout/2027-audit-pass" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" autofocus>Continue to 2027 Audit Pass &rarr;</a>
+        </div>
+        <div class="card" style="padding:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;">
+            <strong>HR Compliance Pro</strong>
+            <span class="mono" style="font-weight:700; font-size:1.15rem;">&euro;79 / month</span>
+          </div>
+          <p style="margin:0.35rem 0 0.75rem; font-size:0.84rem; color:var(--ink-secondary);">
+            Ongoing salary-band monitoring, multi-entity EU workspaces, and quarterly 5% Joint Pay Assessment drift alerts.
+          </p>
+          <a id="upgrade-pro-link" href="https://paylens.eu/checkout/hr-compliance-pro" target="_blank" rel="noopener noreferrer" class="btn btn-teal btn-sm">Continue to HR Compliance Pro &rarr;</a>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-sm">Maybe Later</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/lib/payGapEngine.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
